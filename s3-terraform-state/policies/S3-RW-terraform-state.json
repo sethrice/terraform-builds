@@ -1,0 +1,22 @@
+{
+    "Version": "2012-10-17",
+    "Id": "S3_RW_terraform_state_policy",
+    "Statement": [
+        {
+            "Sid": "RoleAccessRW",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "arn:aws:iam::${acct}:role/s3_rw_terraform_state"
+            },
+            "Action": [
+                "s3:GetObject",
+                "s3:GetBucketLocation",
+                "s3:ListBucket"
+            ],
+            "Resource": [
+                "arn:aws:s3:::${bucket_acct}/*",
+                "arn:aws:s3:::${bucket_acct}"
+            ]
+        }
+    ]
+}

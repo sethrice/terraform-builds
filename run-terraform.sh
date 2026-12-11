@@ -15,6 +15,8 @@ set -o pipefail
 #
 # Change Log:
 # 03/09/18 - 1.0 - Created
+# 05/15/20 - 2.6 - Prevent Morty from experiencing his shameful lightswitch & shovel memory, with Rick
+#                  proactively taping the light switch.
 # 12/05/26 - 8.0 - Refactoring!
 #
 ##################################################################################################
@@ -52,8 +54,13 @@ function PRINT_USAGE() {
   echo "    -V <options>            Additional variable(s) using uppercase V flag. This is rarely used."
   echo "                              * '-var=my_name=cyril_figgis'"
   echo "                              * -var-file='environments/sandbox-seth.tfvars'"
+  echo "                              * '-lock=false'"
+  echo "                                    Sorry but you still have to delete the .tflock file in S3 manually if it were created."
+  echo "                                    This lock file can be orphaned if you cancel the terraform apply mid run." 
   echo
   echo "    -S <server>             Server name you wish to target."
+  echo 
+  echo "    -X <Project-VPC>       Project VPC name you wish to target."
   echo
   echo "    -T <ticket>             Jira ticket number you wish to associate with the resource or github PR of change."
   echo "                              NOTE:"
@@ -78,19 +85,22 @@ function PRINT_USAGE() {
   echo
   echo " Examples:"
   echo "        To create, modify, or update a server instance, from a module. With a specified profile to use"
-  echo "	  $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-rundeck -T sec-1234 -C refresh"
+  echo "	  $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-rundeck -T rl-1234 -C refresh"
   echo
   echo "        Taint a module like the hostname on a server build, using the -O option flag. Reapplying the set_hostname resource steps."
-  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-rundeck -T sec-1234 -C taint -O null_resource.set_hostname"
+  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-rundeck -T rl-1234 -C taint -O null_resource.set_hostname"
   echo
   echo "        Destroy aka Delete an instance you no longer wish to keep"
-  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-rundeck -T sec-1234 -C destroy"
+  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-rundeck -T rl-1234 -C destroy"
   echo
-  echo "        Import existing S3 bucket resource 'terraform-state-012345678910' into terraform."
-  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-terraform-state -T sec-1234 -C import -O \"module.s3_bucket.aws_s3_bucket.this[0] terraform-state-012345678910\""
+  echo "        Create or Modify Project VPC"
+  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M vpc-int-project -X project-vpc-name -T rl-1234 -C refresh"
+  echo
+  echo "        Import existing S3 bucket resource 'terraform-state-123456789123' into terraform."
+  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-terraform-state -T rl-1234 -C import -O \"module.s3_bucket.aws_s3_bucket.this[0] terraform-state-123456789123\""
   echo
   echo "       To Create, Modify, or Update a related S3 bucket for the Kali DFIR instance below, with a ticket number"
-  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-dfir-sec-xxxx -T sec-1234 -C refresh"
+  echo "    $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-dfir-sec-xxxx -T rl-1234 -C refresh"
   echo "         |__ "
   echo "              To Create, Modify, or Update an ec2 instance, with a specified EC2 Server Name, with a ticket number"
   echo "          $0 -P aws -A sandbox-seth -E sandbox -R us-east-1 -M ec2-instance-DFIR-Kali -S DFIR-seth-server -T sec-1234 -C refresh"
@@ -105,13 +115,13 @@ function PRINT_USAGE() {
   echo
   echo " Summary:"
   echo " Run terraform module with the proper variables, but without having to type in all"
-  echo " the annoying jazz, or complete all the annoying steps to make each run happen properlly."
+  echo " the annoying jazz, or complete all the annoying steps to make each run happen properly."
   echo
   echo " Also gain confidence in your code, because this allows you to use the same exact code"
   echo " in production, that passed your tests in dev. By using the environment flag to toggle"
   echo " where the build lands. "
   echo
-  echo " IAM User AWS CLI Access Key credentails in the .aws/* files are required for this all to work."
+  echo " IAM User AWS CLI Access Key credentials in the .aws/* files are required for this all to work."
   echo
   echo "   Standard Format   <account>"
   echo "                     sandbox-seth"
@@ -198,6 +208,30 @@ function LIGHT_SWITCH_TAPE {
   done
 }
 
+function SHOW_ALL {
+  RESP2=
+  while [[ "$RESP2" != "cancel" && "$RESP2" != "y" ]] ; do
+    echo -ne "Would you like to export the full 'show' output to a file?
+    Type 'y' to continue, and export the full 'show' output to a file for review.
+    Type 'n' to to recieve only the plan, visible on screen.
+    :  "
+    read RESP2
+      RESP2=`echo $RESP2 | tr [[:upper:]] [[:lower:]]`
+      case $RESP2 in
+          y )
+            echo "Running Module Show Export to file $TFMODULE-$(date +%F_%T)"
+              eval $run_aws_show > "$TFMODULE-$(date +%F_%T)" || exit $?
+              exit 1
+            ;;
+          n )
+            echo "The above Plan only, is shown above on screen."
+            eval $run_aws_show || exit $?
+            exit 1
+            ;;
+      esac
+  done
+}
+
 function TF_STATE_BUCKET {
   # Look for terraform state bucket, create it if it's not there.
   FIND_BUCKET=$(export AWS_PROFILE=$ACCOUNT ; aws s3 ls | awk '{print $NF}' | grep -i "^terraform-state-$get_aws_acct")
@@ -214,12 +248,33 @@ function TF_STATE_BUCKET {
   fi
 }
 
+# function TF_STATE_LOCK_TABLE {
+#   # Look for the terraform state lock table, create it if it's not there.
+#   FIND_TABLE=$(export AWS_PROFILE=$ACCOUNT ; aws dynamodb list-tables --region $REGION | grep -i "\"terraform-state-$get_aws_acct\"")
+#   if [[ -z "$FIND_TABLE" ]] ; then
+#     echo
+#     echo "terraform-state-$get_aws_acct (lock table) - Not Found... Creating now..."
+#     export AWS_PROFILE=$ACCOUNT ; aws dynamodb create-table \
+#       --table-name terraform-state-$get_aws_acct \
+#       --attribute-definitions AttributeName=LockID,AttributeType=S \
+#       --key-schema AttributeName=LockID,KeyType=HASH \
+#       --billing-mode PROVISIONED \
+#       --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 \
+#       --region $REGION
+#     export AWS_PROFILE=$ACCOUNT ; aws dynamodb wait table-exists --table-name terraform-state-$get_aws_acct --region $REGION
+#     echo
+#   else
+#     echo "Lock table terraform-state-$get_aws_acct located... Moving along..."
+#     echo
+#   fi
+# }
+
 #
 ##############
 while true ; do
 # Either P, E, R, M are required.
 # S, T, C, O are not required, but do requires an entry, if used.
-  getopts ':P:A:E:R:M:S:T:C:O:V:' OPT
+  getopts ':P:A:E:R:M:X:S:T:C:O:V:' OPT
   if [ "$OPT" = '?' ] ; then break; fi;
   case "$OPT" in
      "P") PROVIDER="$OPTARG";;
@@ -227,6 +282,7 @@ while true ; do
      "E") ENVIRONMENT="$OPTARG";;
      "R") REGION="$OPTARG";;
      "M") TFMODULE="$OPTARG";;
+     "X") PVPC="$OPTARG";;
      "S") SERVER="$OPTARG";;
      "T") TICKET="$OPTARG";;
      "C") COMMAND="$OPTARG";;
@@ -277,6 +333,10 @@ echo "Provider:           $PROVIDER"
 echo "Account: $ACCOUNT"
 echo "Environment: $ENVIRONMENT"
 echo "Ticket: $TICKET"
+if [[ $PVPC ]] ; then
+# Add line only if a PVPC (Project VPC) value is given
+echo "Project VPC: $PVPC"
+fi
 if [[ $SERVER ]] ; then
 # Add line only if a SERVER value is given
 echo "Server Name: $SERVER"
@@ -295,7 +355,19 @@ if [[ $PROVIDER = "aws" ]] ; then
   # The key variable is commented out in s3-terraform-state module's backend config. Thus allowing us to inject it into the CLI like this on the fly. Otherwise if defined like in all other modules, and not in existance, it'd hork something fierce.
   if [[ $TFMODULE != "s3-terraform-state" ]] ; then
     echo "Running init with backend config as written in the $TFMODULE main.tf"
-    if [[ $SERVER ]] ; then
+    if [[ $PVPC ]] ; then
+      echo "Targeting work for desired Project VPC: $PVPC"
+      run_aws_init='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; rm -fr .terraform .terraform.lock.hcl *tfstate* *tfplan ; pwd ; $TFBIN init -backend-config="bucket=terraform-state-'"$get_aws_acct"'" -backend-config="key=terraform-aws-builds/'"$TFMODULE"'_'"$PVPC"'_'"$REGION"'/terraform.tfstate" -input=false)'
+      run_aws_refresh='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN refresh -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var-file='environments/"$ACCOUNT"_"$PVPC".tfvars' -var 'ticket="$TICKET"' $ADDVAR )'
+      run_aws_show='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN show)'
+      run_aws_taint='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN taint "$OPTIONS")'
+      run_aws_apply='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN apply -input=false tfplan.tfplan)'
+      run_aws_apply_destroy='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN apply -input=false destroy.tfplan)'
+      run_aws_import='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN import -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var-file='environments/"$ACCOUNT"_"$PVPC".tfvars' -var 'ticket="$TICKET"' $ADDVAR $OPTIONS)'
+      run_aws_destroy='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN destroy -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var-file='environments/"$ACCOUNT"_"$PVPC".tfvars' -var 'ticket="$TICKET"' $ADDVAR "$OPTIONS")'
+      run_aws_plan='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE; pwd ; $TFBIN plan -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var-file='environments/"$ACCOUNT"_"$PVPC".tfvars' -var 'ticket="$TICKET"' $ADDVAR -input=false -out=tfplan.tfplan)'
+      run_aws_plan_destroy='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN plan -destroy -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var-file='environments/"$ACCOUNT"_"$PVPC".tfvars' -var 'ticket="$TICKET"' $ADDVAR -input=false -out=destroy.tfplan)'
+    elif [[ $SERVER ]] ; then
       echo "Targeting work for desired Server: $SERVER"
       run_aws_init='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; rm -fr .terraform .terraform.lock.hcl *tfstate* *tfplan ; pwd ; $TFBIN init -backend-config="bucket=terraform-state-'"$get_aws_acct"'" -backend-config="key=terraform-builds/'"$TFMODULE"'_'"$SERVER"'_'"$REGION"'/terraform.tfstate" -input=false)'
       run_aws_refresh='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN refresh -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var 'r53_name="$SERVER"' -var-file='environments/"$ACCOUNT".tfvars' -var 'ticket="$TICKET"' $ADDVAR )'
@@ -347,24 +419,37 @@ if [[ $PROVIDER = "aws" ]] ; then
       run_aws_plan_destroy='(export AWS_PROFILE=$ACCOUNT ; cd $CODE_ROOT/$TFMODULE ; pwd ; $TFBIN plan -destroy -var 'account="$ACCOUNT"' -var 'environment="$ENVIRONMENT"' -var 'environment_acct="$get_aws_acct"' -var 'region="$REGION"' -var-file='environments/"$ACCOUNT".tfvars' -var 'ticket="$TICKET"' $ADDVAR -input=false -out=destroy.tfplan)'
     fi
   fi
-  #
+
 
   elif [[ $ENVIRONMENT == *"dev"* ]] ; then
     echo "$ACCOUNT - Development Environment Engaged"
     echo
   elif [[ $ENVIRONMENT == *"other"* ]] ; then
     echo "$ACCOUNT - IT Services Environment Engaged"
+    if [[ $ACCOUNT == *"prod"* ]] ; then
+      echo "$ACCOUNT - Is a production account, protected by the light switch tape."
+      if [[ $USER = "rundeck" ]] ; then
+        echo
+        # Rundeck might as well be Rick
+      else
+        echo
+        # Ensure Morty flips the left most light switch the first time, and no others shamefully by accident.
+        LIGHT_SWITCH_TAPE
+      fi
     echo
+    fi
   elif [[ $ENVIRONMENT == *"sandbox"* ]] ; then
     echo "$ACCOUNT - Sandbox Environment Engaged"
     echo
   elif [[ $ENVIRONMENT == *"security"* ]] ; then
     echo "$ACCOUNT - Security Environment Engaged"
     echo
-  elif [[ $ENVIRONMENT == *"prod"* ]] ; then
+  elif [[ $ENVIRONMENT == *"prod"* ]] || [[ $ACCOUNT == *"prod"* ]] ; then
     echo "$ACCOUNT - Production Environment Engaged"
+    echo "It's protected by the light switch tape, Morty."
     if [[ $USER = "rundeck" ]] ; then
       echo
+      # Rundeck might as well be Rick
     else
       echo
       # Ensure Morty flips the left most light switch the first time, and no others shamefully by accident.
@@ -374,6 +459,7 @@ if [[ $PROVIDER = "aws" ]] ; then
   if [[ $TFMODULE == "s3-terraform-state" ]] ; then
     TF_STATE_BUCKET
   fi
+  #TF_STATE_LOCK_TABLE
   if [[ $COMMAND = "apply" ]] ; then
     echo "Initializing Module"
       eval $run_aws_init || exit $?
@@ -391,8 +477,7 @@ if [[ $PROVIDER = "aws" ]] ; then
     echo "Running Module Plan"
       eval $run_aws_plan || exit $?
       echo
-    echo "Running Module Show"
-      eval $run_aws_show || exit $?
+    SHOW_ALL
       echo
   elif [[ $COMMAND = "refresh" ]] ; then
     echo "Initializing Module"
@@ -489,15 +574,19 @@ if [[ $PROVIDER = "aws" ]] ; then
    exit 2
   fi
 
-# Exit if invalid flags are used
-elif [[ ${#@} == 0 ]] ; then
- echo "!!! INVALID OPTION: -$OPTARG !!!"
- PRINT_USAGE
-# Only will see this if something broke
-else
- echo 'flag value noworky'
- exit 2
-fi
+### FOR SOME REASON this breaks on my ubuntu box with bash, but not my macbook with zshrc. So I commented it out for now.
+### this was a first run, with no bucket. which we don't test every often. So maybe the chicken and egg battle has ensued once more?
+### but then I had to do an import of the bucket, which is a bunch of crap. Never in all my days has it pulled that. Then it errored
+### again on it, like a chump, even though it wasn't there. I reran with a refresh, and all was well, no errors. So i'm befuddled. 
+# # Exit if invalid flags are used
+# elif [[ ${#@} == 0 ]] ; then
+#  echo "!!! INVALID OPTION: -$OPTARG !!!"
+#  PRINT_USAGE
+# # Only will see this if something broke
+# else
+#  echo 'flag value noworky'
+#  exit 2
+#fi
 }
 
 # Time the job
