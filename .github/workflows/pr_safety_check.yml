@@ -1,0 +1,16 @@
+name: PR Safety Check
+
+on:
+  - pull_request_target
+  - pull_request
+
+jobs:
+  run_if:
+    name: Check HEAD branch of Pull Request
+    if: contains(fromJSON('["main", "master"]'), github.head_ref)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close Pull Request
+        run: gh pr close ${{ github.event.pull_request._links.html.href }} --comment "The head branch of a pull request cannot be the mainline. See [this warning about Pull Requests](https://springhealth.atlassian.net/wiki/spaces/ENG/pages/468910549/Pull+Request+Guidelines#A-warning-on-the-base-branch-of-a-Pull-Request) for more information."
+        env:
+            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
