@@ -1,0 +1,22 @@
+# To get started with Dependabot version updates, you'll need to specify which
+# package ecosystems to update and where the package manifests are located.
+# Please see the documentation for all configuration options:
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+# Run the following to create package-ecosystem list below
+# for i in $(find . -type d -depth 1 -not -path '*.git' -not -path '*.vscode' -not -path '*.github' -not -path '*docs' | awk -F '/' '{print $NF}' | sort) ; do echo "  - package-ecosystem: \"terraform\" # See documentation for possible values
+#    directory: \"/$i\" # Location of package manifests
+#    schedule:
+#      interval: \"weekly\"
+#    pull-request-branch-name:
+#      separator: \"-\"" ; done
+#
+
+version: 2
+updates:
+  - package-ecosystem: "terraform" # See documentation for possible values
+    directory: "/s3-terraform-state" # Location of package manifests
+    schedule:
+      interval: "weekly"
+    pull-request-branch-name:
+      separator: "-"
