@@ -130,6 +130,7 @@ dmypy.json
 
 # Terraform
 *.tfplan
+tfplan.tfplan
 *.terraform*
 terraform.tfvars
 

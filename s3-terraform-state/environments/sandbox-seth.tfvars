@@ -10,5 +10,5 @@ resource_tags = {
     Orchestrator = "Terraform"
     Organization = "RiceLabs"
     Team         = "SecDevOps"
-    SlackChannel = "help-security"
+    SlackChannel = "ask-secdevops"
     }

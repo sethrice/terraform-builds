@@ -1,6 +1,6 @@
 ### AWS Account Environment Specific Variables
 # Environment / OU Name
-environment = "production"
+environment = "root"
 
 # Tags
 resource_tags = {
@@ -9,6 +9,6 @@ resource_tags = {
     Source       = "https://github.com/sethrice/terraform-builds/tree/main/s3-terraform-state"
     Orchestrator = "Terraform"
     Organization = "RiceLabs"
-    Team          = "DevSecOps"
-    SlackChannel = "help-security"
+    Team         = "SecDevOps"
+    SlackChannel = "ask-secdevops"
     }
