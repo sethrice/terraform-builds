@@ -30,10 +30,10 @@ variable "resource_tags" {
     #Account      = "123456789123",
     Compliance   = "None",
     Project      = "Infrastructure",
-    Source       = "https://github.com/RiceLabs/terraform-builds/tree/main/s3-terraform-state",
+    Source       = "https://github.com/sethrice/terraform-builds/tree/main/s3-terraform-state",
     Orchestrator = "Terraform",
     Organization = "RiceLabs",
-    Team          = "DevSecOps",
-    SlackChannel = "help-devsecops"
+    Team          = "SecDevOps",
+    SlackChannel = "ask-secdevops"
   }
 }
