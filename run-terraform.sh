@@ -18,6 +18,8 @@ set -o pipefail
 # 05/15/20 - 2.6 - Prevent Morty from experiencing his shameful lightswitch & shovel memory, with Rick
 #                  proactively taping the light switch.
 # 12/05/26 - 8.0 - Refactoring!
+# 12/13/26 - 8.1 - Added ability to run terraform modules against a Project VPC, and not just a Server Name.
+#                  Also some cheeky comments about Ricky and Morty, and their light switch fiasco.
 #
 ##################################################################################################
 #
@@ -39,6 +41,7 @@ function PRINT_USAGE() {
   echo "                              * development"
   echo "                              * other"
   echo "                              * production"
+  echo "                              * root  (the organization root AWS account. Not a root user account)" 
   echo "                              * sandbox"
   echo "                              * security"
   echo "                              * staging"
@@ -126,9 +129,9 @@ function PRINT_USAGE() {
   echo "   Standard Format   <account>"
   echo "                     sandbox-seth"
   echo "                     sandbox-cfiggis"
-  echo "                     development"
+  echo "                     data-development"
   echo "                     dfir"
-  echo "                     production"
+  echo "                     infra-production"
   echo
   echo
   echo " Documentation:"
@@ -176,6 +179,7 @@ AWS_USER_CREDS="$HOME/.aws/credentials"
 # Options used if not otherwise specified at the CLI
 COMMAND="apply"
 
+# Get AWS Account ID number for the account profile specified. This is used to create the terraform state bucket, populate tag values, among other things. 
 function GET_AWS_ACCT {
   if [[ $PROVIDER = 'aws' ]] ; then
     aws_get_acct_num=$(AWS_GET_ACCT_NUM)
@@ -184,6 +188,7 @@ function GET_AWS_ACCT {
   fi
 }
 
+# Prevent Morty from experiencing his shameful lightswitch & shovel memory, with Rick proactively taping the light switch.
 function LIGHT_SWITCH_TAPE {
   RESP1=
   while [[ "$RESP1" != "cancel" && "$RESP1" != "engage-production" ]] ; do
@@ -221,6 +226,7 @@ function SHOW_ALL {
           y )
             echo "Running Module Show Export to file $TFMODULE-$(date +%F_%T)"
               eval $run_aws_show > "$TFMODULE-$(date +%F_%T)" || exit $?
+              echo "File $TFMODULE-$(date +%F_%T) created with full 'show' output for review."
               exit 1
             ;;
           n )
@@ -421,14 +427,14 @@ if [[ $PROVIDER = "aws" ]] ; then
   fi
 
 
-  elif [[ $ENVIRONMENT == *"dev"* ]] ; then
-    echo "$ACCOUNT - Development Environment Engaged"
+  elif [[ $ENVIRONMENT == *"dev"* ]] ; then # We assume there isn't going to be a prod named account in the dev environment, which would be silly if there was. Can you imagine?
+    echo "$ACCOUNT - Development Environment Engaged" # This skips the light switch tape, because we assume there isn't a prod account in the dev environment.
     echo
-  elif [[ $ENVIRONMENT == *"other"* ]] ; then
-    echo "$ACCOUNT - IT Services Environment Engaged"
-    if [[ $ACCOUNT == *"prod"* ]] ; then
-      echo "$ACCOUNT - Is a production account, protected by the light switch tape."
-      if [[ $USER = "rundeck" ]] ; then
+  elif [[ $ENVIRONMENT == *"other"* ]] ; then # We don't assume there won't be a prod account in the "other" enviornment.
+    echo "$ACCOUNT - IT Services Environment Engaged" # This skips the light switch tape, because we confirmed the name doesn't have prod in it.
+    if [[ $ACCOUNT == *"prod"* ]] ; then # Bollocks, there's prod, lets pay attention to this, and make sure Morty doesn't accidentally flip the wrong light switch.
+      echo "$ACCOUNT - Is a production account, protected by the light switch tape." # Show the account name, and that it's protected by the light switch tape.
+      if [[ $USER = "rundeck" ]] ; then # If it's rundeck, we don't care, because rundeck is Rick, and Rick doesn't care about Morty. I mean, he does, but no tape is going to stop Rick from flipping the light switch, and running the terraform module.
         echo
         # Rundeck might as well be Rick
       else
@@ -438,16 +444,16 @@ if [[ $PROVIDER = "aws" ]] ; then
       fi
     echo
     fi
-  elif [[ $ENVIRONMENT == *"sandbox"* ]] ; then
-    echo "$ACCOUNT - Sandbox Environment Engaged"
+  elif [[ $ENVIRONMENT == *"sandbox"* ]] ; then # Morty is in a sandbox, and he can play with the light switches all he wants, because it's not prod.
+    echo "$ACCOUNT - Sandbox Environment Engaged" # Don't throw sand Grandpa Rick!
     echo
-  elif [[ $ENVIRONMENT == *"security"* ]] ; then
+  elif [[ $ENVIRONMENT == *"security"* ]] ; then # Rick should probably care about this one, but he's Rick, and Security enviornments are not on a cobb. So...
     echo "$ACCOUNT - Security Environment Engaged"
     echo
-  elif [[ $ENVIRONMENT == *"prod"* ]] || [[ $ACCOUNT == *"prod"* ]] ; then
-    echo "$ACCOUNT - Production Environment Engaged"
+  elif [[ $ENVIRONMENT == *"prod"* ]] || [[ $ACCOUNT == *"prod"* ]] ; then # Yeah, nobody want's to have to grab a shovel, Morty. So we protect the prod accounts with light switch tape, and make sure Morty doesn't flip the wrong switch.
+    echo "$ACCOUNT - Production Environment Engaged" # Seriously, Morty, don't flip the wrong light switch. It's a production account.
     echo "It's protected by the light switch tape, Morty."
-    if [[ $USER = "rundeck" ]] ; then
+    if [[ $USER = "rundeck" ]] ; then # Unless of course Rick is doing the work. Then let it happen, as Rundeck is Rick. 
       echo
       # Rundeck might as well be Rick
     else
@@ -456,11 +462,11 @@ if [[ $PROVIDER = "aws" ]] ; then
       LIGHT_SWITCH_TAPE
     fi
   fi
-  if [[ $TFMODULE == "s3-terraform-state" ]] ; then
+  if [[ $TFMODULE == "s3-terraform-state" ]] ; then # Checks to see if there is a terraform-state bucket in the AWS account. If not, it creates one.
     TF_STATE_BUCKET
   fi
   #TF_STATE_LOCK_TABLE
-  if [[ $COMMAND = "apply" ]] ; then
+  if [[ $COMMAND = "apply" ]] ; then # I mean if you want, you can do this, but it's not the most common way to run this terraform wrapper. It's more common to do a refresh first, then apply the changes. Which the refresh command does for you. But if you want to do it this way, then go for it, Morty. Just don't break anything, Morty. You know how Rick gets when you break stuff, Morty.
     echo "Initializing Module"
       eval $run_aws_init || exit $?
       echo
@@ -470,7 +476,7 @@ if [[ $PROVIDER = "aws" ]] ; then
     echo "Running Module Apply"
       eval $run_aws_apply || exit $?
       echo
-  elif [[ $COMMAND = "show" ]] ; then
+  elif [[ $COMMAND = "show" ]] ; then # See what you are about to break, or not break. But select this to exit out, so it doesn't do anything yet. 
     echo "Initializing Module"
       eval $run_aws_init || exit $?
       echo
@@ -479,7 +485,7 @@ if [[ $PROVIDER = "aws" ]] ; then
       echo
     SHOW_ALL
       echo
-  elif [[ $COMMAND = "refresh" ]] ; then
+  elif [[ $COMMAND = "refresh" ]] ; then # run-terraform like a boss friend. Look to see what's out there, then apply the code changes accordingly. This is the most common way to run terraform, and is the default if no command is specified.
     echo "Initializing Module"
       eval $run_aws_init || exit $?
       echo
@@ -492,7 +498,7 @@ if [[ $PROVIDER = "aws" ]] ; then
     echo "Running Module Apply" || exit $?
       eval $run_aws_apply  || exit $?
       echo
-  elif [[ $COMMAND = "taint" ]] ; then
+  elif [[ $COMMAND = "taint" ]] ; then # You do so with great prejiduce, and a furrowed brow.
     echo "Initializing Module"
       eval $run_aws_init || exit $?
       echo
@@ -500,7 +506,7 @@ if [[ $PROVIDER = "aws" ]] ; then
       eval $run_aws_refresh || exit $?
       echo
     echo "Refreshing Taint"
-      # Add loop based on presense of a comma ',' so we can do multiple taints with one command.
+      # Someone should add a loop based on presense of a comma ',' so we can do multiple taints with one command.
       # It will have to split the $OPTIONS value out, but yeah that would be neato-speedo.
       eval $run_aws_taint || exit $?
       echo
@@ -510,7 +516,7 @@ if [[ $PROVIDER = "aws" ]] ; then
     echo "Running Module Apply"
       eval $run_aws_apply || exit $?
       echo
-  elif [[ $COMMAND = "destroy" ]] ; then
+  elif [[ $COMMAND = "destroy" ]] ; then # Frag out!
     echo "Initializing Module"
       eval $run_aws_init || exit $?
       echo
@@ -523,7 +529,7 @@ if [[ $PROVIDER = "aws" ]] ; then
     echo "Running Module Apply"
       eval $run_aws_apply_destroy || exit $?
       echo
-  elif [[ $COMMAND = "import" ]] ; then
+  elif [[ $COMMAND = "import" ]] ; then # Someone or something made it before you tried to with this terraform module. So now you have to import it. Like a chump. This is a bit of a pain in the butt, but it works.
     echo "Initializing Module"
       eval $run_aws_init || exit $?
       echo
@@ -539,7 +545,7 @@ if [[ $PROVIDER = "aws" ]] ; then
     echo "Running Module Apply"
       eval $run_aws_apply || exit $?
       echo
-  elif [[ $COMMAND = "manual" ]] ; then
+  elif [[ $COMMAND = "manual" ]] ; then # So you want to know how to run each step manually, and not have the script do it for you. Well, Morty, here you go. Just copy and paste each command, and run them one at a time. Sometimes though, the variables don't out put correctly, so you might have to edit the command a bit. But this is how you do it manually, Morty.
     echo "Init Command"
       echo $run_aws_init
       echo
