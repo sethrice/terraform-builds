@@ -30,15 +30,15 @@ provider "aws" {
 }
 
 locals {
-  tags            = var.resource_tags
-  env_acct        = var.environment_acct
-  env             = var.environment
-  r53_domain      = "${var.sld}.${var.tld}"
-  r53_itld        = "${var.sld}.${var.itld}"
-  r53_full_domain = "${var.subdomain}.${local.r53_domain}"
-  r53_full_itld   = "${var.subdomain}.${local.r53_itld}"
-  fqdn            = "${local.r53_full_domain}."
-  fqdn_itld       = "${local.r53_full_itld}."
+  tags                  = var.resource_tags
+  env_acct              = var.environment_acct
+  env                   = var.environment
+  r53_domain            = "${var.sld}.${var.tld}"
+  r53_domain_itld       = "${var.sld}.${var.itld}"
+  r53_full_domain       = "${var.subdomain}.${local.r53_domain}"
+  r53_full_domain_itld  = "${var.subdomain}.${local.r53_domain_itld}"
+  fqdn                  = "${local.r53_full_domain}."
+  fqdn_itld             = "${local.r53_full_domain_itld}."
 }
 
 resource "aws_route53_zone" "public_zone" {
@@ -57,7 +57,7 @@ resource "aws_route53_zone" "private_zone" {
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = local.r53_full_itld
+    "Domain"         = local.r53_full_domain_itld
   }))
   vpc {
     vpc_id = data.aws_vpc.dummy_vpcid.id
@@ -103,7 +103,7 @@ resource "aws_vpc" "dummy" {
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = local.r53_full_itld
+    "Domain"         = local.r53_full_domain_itld
   }))
   provider = aws.child-account
 }
@@ -119,7 +119,7 @@ resource "aws_default_network_acl" "dummy_block_all" {
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = local.r53_full_itld
+    "Domain"         = local.r53_full_domain_itld
   }))
   provider = aws.child-account
 }

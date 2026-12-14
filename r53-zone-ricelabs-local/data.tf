@@ -10,7 +10,7 @@ data "aws_vpc" "dummy_vpcid" {
 
 # Internal DNS Zone
 data "aws_route53_zone" "int_selected" {
-  name         = local.r53_full_itld
+  name         = local.r53_full_domain_itld
   private_zone = true
   depends_on = [
     aws_route53_zone.private_zone,

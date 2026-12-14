@@ -16,7 +16,7 @@ data "aws_route53_zone" "selected_parent_public" {
 
 # Parent Internal DNS Zone
 data "aws_route53_zone" "selected_parent_private" {
-  name         = local.r53_itld
+  name         = local.r53_domain_itld
   private_zone = true
 }
 
@@ -32,7 +32,7 @@ data "aws_route53_zone" "selected" {
 
 # Internal DNS Zone
 data "aws_route53_zone" "int_selected" {
-  name         = local.r53_full_itld
+  name         = local.r53_full_domain_itld
   private_zone = true
   depends_on = [
     aws_route53_zone.private_zone,

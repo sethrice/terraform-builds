@@ -17,5 +17,5 @@ output "OU" {
 }
 
 output "private_FQDN" {
-  value = local.fqdn
+  value = local.fqdn_itld
 }

@@ -32,7 +32,7 @@ output "FQDN" {
 }
 
 output "Internal-FQDN" {
-  value = "int-${local.fqdn}"
+  value = local.fqdn_itld
 }
 
 output "NameServers" {
