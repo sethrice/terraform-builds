@@ -13,11 +13,11 @@ You can use environmental variable files, _(like [sandbox-seth.tfvars](sandbox-s
 Build:
 
 ```bash
-./run-terraform.sh -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-terraform-state -T SEC-001 -C refresh
+./run-terraform.sh -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-terraform-state -T RL-001 -C refresh
 ```
 
 Destroy:
 
 ```bash
-./run-terraform.sh -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-terraform-state -T SEC-001 -C destroy
+./run-terraform.sh -P aws -A sandbox-seth -E sandbox -R us-east-1 -M s3-terraform-state -T RL-001 -C destroy
 ```

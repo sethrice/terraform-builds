@@ -6,7 +6,7 @@ resource "aws_cloudwatch_log_group" "mgmt_vpc" {
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = "api.int-${local.r53_acct_domain}"
+    "Domain"         = "api.${local.r53_acct_domain_itld}"
     "Ticket"         = var.ticket
   }))
   provider = aws.child-account
@@ -23,7 +23,7 @@ resource "aws_flow_log" "mgmt_vpc" {
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = "api.int-${local.r53_acct_domain}"
+    "Domain"         = "api.${local.r53_acct_domain_itld}"
     "Ticket"         = var.ticket
   }))
   traffic_type = "ALL"
@@ -58,7 +58,7 @@ resource "aws_iam_role" "mgmt_vpc" {
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = "api.int-${local.r53_acct_domain}"
+    "Domain"         = "api.${local.r53_acct_domain_itld}"
     "Ticket"         = var.ticket
   }))
 

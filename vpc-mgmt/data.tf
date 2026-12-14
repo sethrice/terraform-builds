@@ -12,7 +12,7 @@ data "aws_route53_zone" "selected" {
 
 # Internal DNS Zone
 data "aws_route53_zone" "int_selected" {
-  name         = "int-${local.acctdn}"
+  name         = local.acctdn_itld
   private_zone = true
   depends_on = [
     module.vpc,
@@ -47,7 +47,7 @@ data "aws_caller_identity" "child-account" {
 # }
 
 # data "aws_route53_zone" "check_4_mgmt_private_zone" {
-#   name         = "mgmt.int-${local.acctdn}"
+#   name         = "mgmt.${local.acctdn_itld}"
 #   private_zone = true
 #   depends_on = [
 #     module.vpc
@@ -65,7 +65,7 @@ data "aws_caller_identity" "child-account" {
 # }
 
 # data "aws_route53_zone" "check_4_acct_private_zone" {
-#   name         = "int-${local.acctdn}"
+#   name         = "{local.acctdn}"
 #   private_zone = true
 #   depends_on = [
 #     module.vpc
@@ -83,7 +83,7 @@ data "aws_caller_identity" "child-account" {
 # }
 
 # data "aws_route53_zone" "check_4_api_private_zone" {
-#   name         = "api.int-${local.acctdn}"
+#   name         = "api.${local.acctdn_intld}"
 #   private_zone = true
 #   depends_on = [
 #     module.vpc
@@ -115,7 +115,7 @@ data "aws_caller_identity" "child-account" {
 
 # data "aws_route53_record" "check_4_acct_private_zone_ns" {
 #   zone_id = data.aws_route53_zone.check_4_acct_private_zone.zone_id
-#   name     = "int-${local.acctdn}"
+#   name     = local.acctdn_itld
 #   type     = "NS"
 #   provider = aws.child-account
 # }
@@ -129,7 +129,7 @@ data "aws_caller_identity" "child-account" {
 
 # data "aws_route53_record" "check_4_api_private_zone_ns" {
 #   zone_id = data.aws_route53_zone.check_4_api_private_zone.zone_id
-#   name     = "api.int-${local.acctdn}"
+#   name     = "api.${local.acctdn_itld}"
 #   type     = "NS"
 #   provider = aws.child-account
 # }
