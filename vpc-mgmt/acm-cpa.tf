@@ -1,4 +1,4 @@
-# # "int-${local.r53_acct_domain}"
+# # local.r53_acct_domain_itld
 
 # ##########################
 
@@ -18,7 +18,7 @@
 # #     signing_algorithm = "SHA512WITHRSA"
 
 # #     subject {
-# #       common_name = "int-${local.r53_acct_domain}"
+# #       common_name = "${local.r53_acct_domain_itld}"
 # #       country             = "US"
 # #       organization        = var.resource_tags["Organization"]
 # #       organizational_unit = var.resource_tags["Team"]
@@ -71,7 +71,7 @@
 #     signing_algorithm = "SHA512WITHRSA"
 
 #     subject {
-#       common_name         = "int-${local.r53_acct_domain}"
+#       common_name         = "${local.r53_acct_domain_itld}"
 #       country             = "US"
 #       organization        = var.resource_tags["Organization"]
 #       organizational_unit = var.resource_tags["Team"]
@@ -81,8 +81,8 @@
 #     "Account_Number" = local.env_acct
 #     "Account"        = var.account
 #     "Environment"    = local.env
-#     "Domain"         = "int-${local.r53_acct_domain}"
-#     "Common_Name"    = "int-${local.r53_acct_domain}"
+#     "Domain"         = local.r53_acct_domain_itld
+#     "Common_Name"    = local.r53_acct_domain_itld
 #     "Ticket"         = var.ticket
 #   }))
 # }
@@ -119,7 +119,7 @@
 #     signing_algorithm = "SHA512WITHRSA"
 
 #     subject {
-#       common_name         = "mgmt.int-${local.r53_acct_domain}"
+#       common_name         = "mgmt.${local.r53_acct_domain_itld}"
 #       country             = "US"
 #       organization        = var.resource_tags["Organization"]
 #       organizational_unit = var.resource_tags["Team"]
@@ -129,8 +129,8 @@
 #     "Account_Number" = local.env_acct
 #     "Account"        = var.account
 #     "Environment"    = local.env
-#     "Domain"         = "mgmt.int-${local.r53_acct_domain}"
-#     "Common_Name"    = "mgmt.int-${local.r53_acct_domain}"
+#     "Domain"         = "mgmt.${local.r53_acct_domain_itld}"
+#     "Common_Name"    = "mgmt.${local.r53_acct_domain_itld}"
 #     "Ticket"         = var.ticket
 #   }))
 # }
@@ -203,8 +203,8 @@
 #     "Account_Number" = local.env_acct
 #     "Account"        = var.account
 #     "Environment"    = local.env
-#     "Domain"         = "int-${local.r53_acct_domain}"
-#     "Common_Name"    = "int-${local.r53_acct_domain}"
+#     "Domain"         = local.r53_acct_domain_itld
+#     "Common_Name"    = local.r53_acct_domain_itld
 #     "Ticket"         = var.ticket
 #   }))
 # }
@@ -217,8 +217,8 @@
 #     "Account_Number" = local.env_acct
 #     "Account"        = var.account
 #     "Environment"    = local.env
-#     "Domain"         = "mgmt.int-${local.r53_acct_domain}"
-#     "Common_Name"    = "mgmt.int-${local.r53_acct_domain}"
+#     "Domain"         = "mgmt.${local.r53_acct_domain_itld}"
+#     "Common_Name"    = "mgmt.${local.r53_acct_domain_itld}"
 #     "Ticket"         = var.ticket
 #   }))
 # }

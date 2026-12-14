@@ -44,7 +44,7 @@ variable "second_octet" {
     datascience            = "120",
     other                  = "130",
     production             = "160",
-    syssvcs                = "180",
+    systems                = "180",
     security               = "190",
     root                   = "200",
   }

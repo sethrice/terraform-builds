@@ -40,15 +40,22 @@ locals {
     "${var.first_octet[var.region]}.${var.second_octet[var.environment]}.${var.public_third_octet[var.region]}.0/${var.secondary_cidr_block[var.region]}",
     "${var.first_octet[var.region]}.${var.second_octet[var.environment]}.${var.private_third_octet[var.region]}.0/${var.secondary_cidr_block[var.region]}"
   ]
-  public_subnets    = formatlist("%s.%s.%s", "${var.first_octet[var.region]}", "${var.second_octet[var.environment]}", "${var.public_subnets[var.region]}")
-  private_subnets   = formatlist("%s.%s.%s", "${var.first_octet[var.region]}", "${var.second_octet[var.environment]}", "${var.private_subnets[var.region]}")
-  r53_domain        = var.r53_domain
-  r53_full_domain   = "${var.r53_domain_short}.${var.r53_acct_name}.${var.environment}.${local.r53_domain}"
-  fqdn_dot          = "${var.r53_domain_short}.${var.r53_acct_name}.${var.environment}.${local.r53_domain}."
-  r53_parent_domain = "${var.environment}.${local.r53_domain}"
-  parentdn          = "${var.environment}.${local.r53_domain}."
-  r53_acct_domain   = "${var.r53_acct_name}.${var.environment}.${local.r53_domain}"
-  acctdn            = "${var.r53_acct_name}.${var.environment}.${local.r53_domain}."
+  public_subnets          = formatlist("%s.%s.%s", "${var.first_octet[var.region]}", "${var.second_octet[var.environment]}", "${var.public_subnets[var.region]}")
+  private_subnets         = formatlist("%s.%s.%s", "${var.first_octet[var.region]}", "${var.second_octet[var.environment]}", "${var.private_subnets[var.region]}")
+  r53_domain              = var.r53_domain
+  r53_domain_itld         = var.r53_domain_itld
+  r53_full_domain         = "${var.r53_domain_short}.${var.r53_acct_name}.${var.environment}.${local.r53_domain}"
+  r53_full_domain_itld    = "${var.r53_domain_short}.${var.r53_acct_name}.${var.environment}.${local.r53_domain_itld}"
+  fqdn_dot                = "${var.r53_domain_short}.${var.r53_acct_name}.${var.environment}.${local.r53_domain}."
+  fqdn_dot_itld           = "${var.r53_domain_short}.${var.r53_acct_name}.${var.environment}.${local.r53_domain_itld}."
+  r53_parent_domain       = "${var.environment}.${local.r53_domain}"
+  r53_parent_domain_itld  = "${var.environment}.${local.r53_domain_itld}"
+  parentdn                = "${var.environment}.${local.r53_domain}."
+  parentdn_itld           = "${var.environment}.${local.r53_domain_itld}."
+  r53_acct_domain         = "${var.r53_acct_name}.${var.environment}.${local.r53_domain}"
+  r53_acct_domain_itld    = "${var.r53_acct_name}.${var.environment}.${local.r53_domain_itld}"
+  acctdn                  = "${var.r53_acct_name}.${var.environment}.${local.r53_domain}."
+  acctdn_itld             = "${var.r53_acct_name}.${var.environment}.${local.r53_domain_itld}."
   # Network ACLs located in vpc-acls.tf
   # Security Groups located in vpc-security-groups.tf
 }

@@ -39,12 +39,12 @@ resource "aws_route53_zone" "mgmt_public_zone" {
 
 resource "aws_route53_zone" "mgmt_private_zone" {
 #  count = data.aws_route53_zone.check_4_mgmt_private_zone ? 0 : 1
-  name = "mgmt.int-${local.acctdn}"
+  name = "mgmt.${local.acctdn_itld}"
   tags = merge(local.tags, tomap({
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = "mgmt.int-${local.r53_acct_domain}"
+    "Domain"         = "mgmt.${local.r53_acct_domain_itld}"
     "Ticket"         = var.ticket
     "Region"         = "Global"
   }))
@@ -87,12 +87,12 @@ resource "aws_route53_zone" "acct_public_zone" {
 
 resource "aws_route53_zone" "acct_private_zone" {
 # count = data.aws_route53_zone.check_4_acct_private_zone ? 0 : 1
-  name = "int-${local.acctdn}"
+  name = local.acctdn_itld
   tags = merge(local.tags, tomap({
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = "int-${local.r53_acct_domain}"
+    "Domain"         = local.r53_acct_domain_itld
     "Ticket"         = var.ticket
     "Region"         = "Global"
   }))
@@ -135,12 +135,12 @@ resource "aws_route53_zone" "api_public_zone" {
 
 resource "aws_route53_zone" "api_private_zone" {
   #count = data.aws_route53_zone.check_4_api_private_zone ? 0 : 1
-  name = "api.int-${local.acctdn}"
+  name = "api.${local.acctdn_itld}"
   tags = merge(local.tags, tomap({
     "Account_Number" = local.env_acct
     "Account"        = var.account
     "Environment"    = local.env
-    "Domain"         = "api.int-${local.r53_acct_domain}"
+    "Domain"         = "api.${local.r53_acct_domain_itld}"
     "Ticket"         = var.ticket
     "Region"         = "Global"
   }))

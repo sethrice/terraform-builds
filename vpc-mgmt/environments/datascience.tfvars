@@ -18,8 +18,10 @@ r53_acct_name = "ds"
 ## Note: Domain compiled by the following...
 ## <r53_domain_short>.<environment>.<r53_domain>
 ################################################
-# Route53 Domain
-r53_domain = "ricelabs.cloud"
+# Route53 Domain Public
+r53_domain = "ricelabs.org"
+# Route53 Domain Internal
+r53_domain_itld = "ricelabs.local"
 
 # Environment / OU Name
 environment = "datascience"

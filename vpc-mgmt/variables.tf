@@ -17,9 +17,14 @@ variable "r53_acct_name" {
   default = "rl"
 }
 
-# Route53 Domain
+# Route53 Domain Public
 variable "r53_domain" {
   default = "ricelabs.org"
+}
+
+# Route53 Domain Internal
+variable "r53_domain_itld" {
+  default = "ricelabs.local"
 }
 
 # Route53 Domain Short
@@ -51,7 +56,7 @@ variable "resource_tags" {
     Source       = "https://github.com/sethrice/terraform-builds/tree/main/vpc-mgmt",
     Orchestrator = "Terraform",
     Organization = "RiceLabs",
-    Team          = "SecDevOps",
+    Team         = "SecDevOps",
     SlackChannel = "ask-secdevops",
   }
 }
