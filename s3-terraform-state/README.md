@@ -5,7 +5,7 @@
 
  This module sets up the S3 bucket that is used to store the terraform state files for every terraform module run. This bucket is encrypted, and the folder structure is setup so that no two module runs conflict and overwrite one another.
 
-You can use environmental variable files, _(like [sandbox-seth.tfvars](sandbox-seth.tfvars)_ for example), to ensure your terraform run uses the proper variables, relevant to the AWS account you are working in. Whatever this file is named, is what is called with the '-A' flag in the run-terraform command. So make sure they are the same, so it can find the file with the desired environmental variables.
+You can use environmental variable files, _(like [sandbox-seth.tfvars](./environments/sandbox-seth.tfvars)_ for example), to ensure your terraform run uses the proper variables, relevant to the AWS account you are working in. Whatever this file is named, is what is called with the '-A' flag in the run-terraform command. So make sure they are the same, so it can find the file with the desired environmental variables.
 
 ---
 ## Usage

@@ -133,6 +133,7 @@ dmypy.json
 tfplan.tfplan
 *.terraform*
 terraform.tfvars
+.terraform.lock.hcl
 
 # 1Password SCIM
 scimsession

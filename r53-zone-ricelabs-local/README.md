@@ -4,7 +4,7 @@ ricelabs.org the public one, was created automatically by AWS when registering t
 
 This sets up the Route53 DNS zone for the private zone, related to the public zone. But not resolveable publically.
 
-The environmental variable files [ricelabs.tfvars](ricelabs.tfvars) is the only environment file to be used for this module. As this module only runs on a single root level account. No others. Its called with the '-A' flag in the run-terraform command. So make sure they are the same, so it can find the file with the desired environmental variables.
+The environmental variable files [ricelabs.tfvars](./environments/ricelabs.tfvars) is the only environment file to be used for this module. As this module only runs on a single root level account. No others. Its called with the '-A' flag in the run-terraform command. So make sure they are the same, so it can find the file with the desired environmental variables.
 
 ---
 ## Usage

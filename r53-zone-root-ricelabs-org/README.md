@@ -3,7 +3,7 @@
 
 This sets up the Route53 DNS zone for the subdomain above. Allowing us to also create NS records to point to other environments, so sub-sub domains can be resolved.
 
-The environmental variable files [ricelabs.tfvars](ricelabs.tfvars) is the only environment file to be used for this module. As this module only runs on a single root level account. No others. Its called with the '-A' flag in the run-terraform command. So make sure they are the same, so it can find the file with the desired environmental variables.
+The environmental variable files [ricelabs.tfvars](./environments/ricelabs.tfvars) is the only environment file to be used for this module. As this module only runs on a single root level account. No others. Its called with the '-A' flag in the run-terraform command. So make sure they are the same, so it can find the file with the desired environmental variables.
 
 ---
 ## Usage
