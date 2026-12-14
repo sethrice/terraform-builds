@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.0.11"
   backend "s3" {
     #    bucket  = "terraform-state-123456789123"
-    #    key     = "terraform-builds/r53-zone-int-ricelabs.org/terraform.tfstate"
+    #    key     = "terraform-builds/r53-zone-ricelabs-local/terraform.tfstate"
     region  = "us-east-1"
     encrypt = "true"
     use_lockfile = true
