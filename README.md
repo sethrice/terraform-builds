@@ -21,8 +21,9 @@ It's pretty cool, click the link above to find out.
 You should now have all the boiler plate resources needed to run any other module, releveant to your account.
 
 ## AWS Module Readme files
-* [ec2-instance-DFIR-Kali](/ec2-instance-DFIR-Kali/README.md)
-* [ec2-instance-MGMT-ubuntu-desktop-20-04](/ec2-instance-MGMT-ubuntu-desktop-20-04/README.md)
+* [r53-zone-ricelabs-local](/r53-zone-ricelabs-local/README.md)
+* [r53-zone-root-ricelabs-org](/r53-zone-root-ricelabs-org/README.md)
+* [r53-zone-sandbox-ricelabs-org](/r53-zone-sandbox-ricelabs-org/README.md)
 * [s3-terraform-state](/s3-terraform-state/README.md)
 * [vpc-mgmt](/vpc-mgmt/README.md)
 
